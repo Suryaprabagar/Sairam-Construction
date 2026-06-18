@@ -71,19 +71,23 @@ const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
 
 /* ─── Hero Parallax ───────────────────────────── */
 (function initHeroParallax() {
-  const heroImg = $('#heroImg');
-  if (!heroImg) return;
+  const heroImgs = $$('.hero-img');
+  if (!heroImgs.length) return;
 
   // Trigger scale-in on load
-  heroImg.addEventListener('load', () => heroImg.classList.add('loaded'));
-  if (heroImg.complete) heroImg.classList.add('loaded');
+  heroImgs.forEach(img => {
+    img.addEventListener('load', () => img.classList.add('loaded'));
+    if (img.complete) img.classList.add('loaded');
+  });
 
   let ticking = false;
   window.addEventListener('scroll', () => {
     if (!ticking) {
       requestAnimationFrame(() => {
         const sy = window.scrollY;
-        heroImg.style.transform = `scale(1.08) translateY(${sy * 0.22}px)`;
+        heroImgs.forEach(img => {
+          img.style.transform = `scale(1.08) translateY(${sy * 0.22}px)`;
+        });
         ticking = false;
       });
       ticking = true;
@@ -362,6 +366,27 @@ document.addEventListener('click', e => {
     });
   }, { threshold: 0.1 });
   observer.observe(grid);
+})();
+
+/* ─── Theme Toggle Logic ──────────────────────── */
+(function initThemeToggle() {
+  const toggleBtn = document.getElementById('themeToggle');
+  if (!toggleBtn) return;
+
+  function applyTheme(theme) {
+    if (theme === 'light') {
+      document.documentElement.setAttribute('data-theme', 'light');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+  }
+
+  toggleBtn.addEventListener('click', () => {
+    const currentTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+    const nextTheme = currentTheme === 'light' ? 'dark' : 'light';
+    applyTheme(nextTheme);
+    localStorage.setItem('theme', nextTheme);
+  });
 })();
 
 console.log('%c SAIRAM PROMOTERS ', 'background:#C9A84C;color:#0A1628;font-size:16px;font-weight:bold;padding:8px 16px;border-radius:3px;');
